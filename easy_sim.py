@@ -5,9 +5,9 @@ class SimManager:
         self.jm = jm
         self.latency = latency
         self.time_gap = time_gap
-        self.test_ecmp()
-        self.test_crux()
-        self.test_www()
+        # self.test_ecmp()
+        # self.test_crux()
+        # self.test_www()
     
     def test_ecmp(self):
         print(f'test_ecmp')
@@ -31,7 +31,9 @@ class SimManager:
         print(f'test_www')
         jm = self.jm
         job_list, job_flows = jm.gen_job_flows_for_easy_sim(latency=self.latency)
-        jm.gen_www_routing(job_flows)
+
+        routing = jm.gen_www_routing(job_flows)
+        # print(routing)
         for job_idx, job_flow in enumerate(job_flows):
             sim = Sim([jm.job_name_list[job_idx]],[job_flow])
             sim.sim_run(time_gap=self.time_gap)

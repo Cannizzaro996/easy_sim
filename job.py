@@ -33,9 +33,10 @@ class JobManager:
         cluster_gpu = self.rack_gpu * self.rack_num
         for job_idx in range(self.job_num):
             for stage_flow in job_flows[job_idx]:
-                pairs = set([(f.src_gpu,f.dst_gpu) for f in stage_flow])
+                pairs = sorted(list(set([(f.src_gpu,f.dst_gpu) for f in stage_flow])))
                 hk = HopcroftKarp(cluster_gpu, self.rack_gpu,pairs)
                 stage_routing = hk.run()
+                # print(stage_routing)
                 for f in stage_flow:
                     s = f.src_gpu
                     d = f.dst_gpu
@@ -280,15 +281,16 @@ class Job:
         3. 接到流产生下一条。
         '''
         # 1. 第一个pp_stage,第一个batch初始流
-        all_flows = []
+        ppf_flows = []
+        ppb_flows = []
         q = queue.Queue()
         for src_gpu in range(pp_stage_size):
             dst_gpu = (src_gpu + pp_stage_size) % job_gpu
             self.ppf_pairs.add((src_gpu,dst_gpu))
             f = Flow(self.job_name, src_gpu,dst_gpu,0,0,0,-1,pp_size,comp_f)
-            all_flows.append(f)
+            ppf_flows.append(f)
             q.put(f)
-        
+
         bs = 1
         # 2. 第一个pp_stage,产生完第一个batch的流,计算,产生第二个batch,...
         while bs < self.bs:
@@ -298,12 +300,12 @@ class Job:
                 nf = Flow(self.job_name, f.src_gpu,f.dst_gpu,0,0,bs,f.flow_id,pp_size,comp_f)
                 nq.put(nf)
                 f.next_flow = nf
-                all_flows.append(nf)
+                ppf_flows.append(nf)
             q = nq
             bs += 1
         
         first_fstage = queue.Queue()
-        for f in all_flows:
+        for f in ppf_flows:
             first_fstage.put(f)
 
         q = first_fstage
@@ -326,7 +328,7 @@ class Job:
                     nf = Flow(self.job_name, nf_src_gpu,nf_dst_gpu,vpp_idx,pp_idx,f.bs,f.flow_id,pp_size,comp_f)
                     nq.put(nf)
                     f.next_flow = nf
-                    all_flows.append(nf)
+                    ppf_flows.append(nf)
                 q = nq
 
         first_bstage = queue.Queue()
@@ -337,7 +339,7 @@ class Job:
             self.ppb_pairs.add((nf_src_gpu,nf_dst_gpu))
             f.next_flow = nf
             first_bstage.put(nf)
-            all_flows.append(nf)
+            ppb_flows.append(nf)
 
         q = first_bstage
         # 反向传播vpp次
@@ -358,9 +360,9 @@ class Job:
                     nf = Flow(self.job_name, nf_src_gpu,nf_dst_gpu,vpp_idx,pp_idx,f.bs,f.flow_id,pp_size,comp_b)
                     nq.put(nf)
                     f.next_flow = nf
-                    all_flows.append(nf)
+                    ppb_flows.append(nf)
                 q = nq
-        return [all_flows]
+        return [ppf_flows] + [ppb_flows]
 
 if __name__ == "__main__":
     j = Job(1,80)
