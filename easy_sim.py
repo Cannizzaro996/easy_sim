@@ -5,7 +5,7 @@ class SimManager:
         self.jm = jm
         self.latency = latency
         self.time_gap = time_gap
-        # self.test_ecmp()
+        self.test_ecmp()
         # self.test_crux()
         # self.test_www()
     

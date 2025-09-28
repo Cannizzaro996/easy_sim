@@ -11,17 +11,45 @@ def gen_test_case(case_id):
         raise ValueError(f"No such test case: {var_name}")
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
-    parser.add_argument("case_id", type=int, help="Test case id")
-    args = parser.parse_args()
+    # parser = argparse.ArgumentParser()
+    # parser.add_argument("case_id", type=int, help="Test case id")
+    # args = parser.parse_args()
+    # case_id = args.case_id
 
-    case_id = args.case_id
+    case_id = 1
     placement = gen_test_case(case_id)
-    jm = JobManager(placement, iter_num=1, rack_gpu=64)
-    # flows = jm.gen_job_flows_for_easy_sim(latency=0.002)
-    sm = SimManager(jm, latency=0.002, time_gap=50)
-    # routing,job_flows = sm.test_ecmp()
-    sm.test_www()
-    # print(routing)
-    # print(routing)
-    # print([(f.src_gpu,f.dst_gpu) for f in job_flows[1][1]])
+    jm = JobManager(placement, iter_num=1, rack_gpu=48)
+    sm = SimManager(jm, latency=0.001, time_gap=1)
+
+    # case_id = 2
+    # placement = gen_test_case(case_id)
+    # jm = JobManager(placement, iter_num=1, rack_gpu=48)
+    # sm = SimManager(jm, latency=1, time_gap=1)
+
+    
+    # case_id = 3
+    # placement = gen_test_case(case_id)
+    # jm = JobManager(placement, iter_num=1, rack_gpu=48)
+    # sm = SimManager(jm, latency=0.001, time_gap=10)
+
+    
+    # case_id = 4
+    # placement = gen_test_case(case_id)
+    # jm = JobManager(placement, iter_num=1, rack_gpu=48)
+    # sm = SimManager(jm, latency=0.001, time_gap=10)
+
+    
+    # case_id = 5
+    # placement = gen_test_case(case_id)
+    # jm = JobManager(placement, iter_num=1, rack_gpu=48)
+    # sm = SimManager(jm, latency=0.001, time_gap=10)
+
+    # case_id = 7
+    # placement = gen_test_case(case_id)
+    # jm = JobManager(placement, iter_num=1, rack_gpu=64)
+    # sm = SimManager(jm, latency=0.001, time_gap=1)
+
+    # case_id = 8
+    # placement = gen_test_case(case_id)
+    # jm = JobManager(placement, iter_num=1, rack_gpu=64)
+    # sm = SimManager(jm, latency=0.1, time_gap=1)
